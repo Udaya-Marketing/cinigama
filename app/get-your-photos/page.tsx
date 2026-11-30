@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, useMemo } from "react";
+import { Suspense, useEffect, useState, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import {
@@ -14,7 +14,7 @@ import {
   RefreshCw,
   Clock,
   Heart,
-  ChevronDown,
+  Archive,
 } from "lucide-react";
 import {
   EventData,
@@ -25,12 +25,21 @@ import {
   fetchEventWithDetails,
   getPhotoViewUrl,
 } from "@/lib/api/events";
+import {
+  downloadPhotosAsZip,
+  DownloadProgress,
+} from "@/lib/utils/download";
 import NoEventFound from "@/components/get-your-photos/NoEventFound";
 import EventHeader from "@/components/get-your-photos/EventHeader";
 import PhotoCard from "@/components/get-your-photos/PhotoCard";
 import PhotoLightbox from "@/components/get-your-photos/PhotoLightbox";
 import SelfieUploadModal from "@/components/get-your-photos/SelfieUploadModal";
+import BulkDownloadProgressModal from "@/components/get-your-photos/BulkDownloadProgressModal";
+import PaginationControls from "@/components/get-your-photos/PaginationControls";
 import Footer from "@/components/Footer";
+
+// Max photos per page as requested
+const PAGE_SIZE = 50;
 
 function GetYourPhotosContent() {
   const searchParams = useSearchParams();
@@ -45,7 +54,7 @@ function GetYourPhotosContent() {
 
   const eventIdentifier = isInvalidId ? null : rawId.trim();
 
-  // State
+  // Core Data State
   const [loading, setLoading] = useState(true);
   const [eventData, setEventData] = useState<EventData | null>(null);
   const [photos, setPhotos] = useState<PhotoSearchItem[]>([]);
@@ -53,10 +62,11 @@ function GetYourPhotosContent() {
   const [hasSearched, setHasSearched] = useState(false);
   const [searchSummary, setSearchSummary] = useState<string | null>(null);
 
-  // Pagination state from API
+  // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
-  const [hasNextPage, setHasNextPage] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [serverTotalPages, setServerTotalPages] = useState(1);
+  const [serverTotalCount, setServerTotalCount] = useState(0);
+  const [isPageLoading, setIsPageLoading] = useState(false);
 
   // Filter & Search
   const [activeFilter, setActiveFilter] = useState<"all" | "matched" | "public">("all");
@@ -64,9 +74,19 @@ function GetYourPhotosContent() {
 
   // Modals
   const [isSelfieModalOpen, setIsSelfieModalOpen] = useState(false);
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [lightboxItemIndex, setLightboxItemIndex] = useState<number | null>(null);
 
-  // Fetch event and public photos on mount or when eventIdentifier changes
+  // Bulk Download State
+  const [isBulkDownloadModalOpen, setIsBulkDownloadModalOpen] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState<DownloadProgress | null>(null);
+  const [isBulkComplete, setIsBulkComplete] = useState(false);
+  const [bulkError, setBulkError] = useState<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // DOM Ref for smooth scroll to top of gallery on page change
+  const galleryTopRef = useRef<HTMLDivElement | null>(null);
+
+  // Fetch initial event and public photos on mount or when eventIdentifier changes
   useEffect(() => {
     if (!eventIdentifier) {
       setLoading(false);
@@ -77,14 +97,15 @@ function GetYourPhotosContent() {
     const loadEventDetails = async () => {
       setLoading(true);
       try {
-        const result = await fetchEventWithDetails(eventIdentifier, 1, 50);
+        const result = await fetchEventWithDetails(eventIdentifier, 1, PAGE_SIZE);
 
         if (isMounted) {
           if (result && result.event) {
             setEventData(result.event);
             setPhotos(result.photos || []);
             setCurrentPage(result.page || 1);
-            setHasNextPage(Boolean(result.has_next));
+            setServerTotalPages(result.total_pages || 1);
+            setServerTotalCount(result.total_photos || (result.photos?.length ?? 0));
           } else {
             setEventData(null);
           }
@@ -101,25 +122,6 @@ function GetYourPhotosContent() {
       isMounted = false;
     };
   }, [eventIdentifier]);
-
-  // Load next page if paginated
-  const handleLoadMore = async () => {
-    if (!eventIdentifier || !hasNextPage || loadingMore) return;
-    try {
-      setLoadingMore(true);
-      const nextPage = currentPage + 1;
-      const result = await fetchEventWithDetails(eventIdentifier, nextPage, 50);
-      if (result && result.photos) {
-        setPhotos((prev) => [...prev, ...result.photos]);
-        setCurrentPage(result.page || nextPage);
-        setHasNextPage(Boolean(result.has_next));
-      }
-    } catch (err) {
-      console.error("Failed to load more photos:", err);
-    } finally {
-      setLoadingMore(false);
-    }
-  };
 
   // Handle Search Result from SelfieUploadModal
   const handleSearchSuccess = (response: SearchResponse) => {
@@ -141,12 +143,26 @@ function GetYourPhotosContent() {
     });
 
     setPhotos(sorted);
+    setCurrentPage(1);
+
     // Switch to 'matched' tab if matches exist so attendee sees their photos right away
     if (data.matched_count > 0) {
       setActiveFilter("matched");
     } else {
       setActiveFilter("all");
     }
+  };
+
+  // Switch filter tab and reset page to 1
+  const handleFilterChange = (tab: "all" | "matched" | "public") => {
+    setActiveFilter(tab);
+    setCurrentPage(1);
+  };
+
+  // Search input change and reset page to 1
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+    setCurrentPage(1);
   };
 
   // Filtered photos based on active tab and search query
@@ -179,23 +195,124 @@ function GetYourPhotosContent() {
     [photos]
   );
 
-  // Batch download all matched photos
-  const handleDownloadAllMatches = async () => {
-    const matchedPhotos = photos.filter((p) => p.match_type === "face_match");
-    const activeEventId = eventData?.id || eventIdentifier;
-    if (matchedPhotos.length === 0 || !activeEventId) return;
+  // Pagination calculation (Max 50 images per page)
+  const totalFilteredCount = filteredPhotos.length;
+  const totalPages = Math.max(1, Math.ceil(totalFilteredCount / PAGE_SIZE));
 
-    for (let i = 0; i < matchedPhotos.length; i++) {
-      const item = matchedPhotos[i];
-      const url = getPhotoViewUrl(activeEventId, item.photo.id, sessionId);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = item.photo.original_filename || `match-${i + 1}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      await new Promise((resolve) => setTimeout(resolve, 350));
+  // Slice displayed photos to max 50 for the current page
+  const displayedPhotos = useMemo(() => {
+    const startIndex = (currentPage - 1) * PAGE_SIZE;
+    return filteredPhotos.slice(startIndex, startIndex + PAGE_SIZE);
+  }, [filteredPhotos, currentPage]);
+
+  // Handle page navigation
+  const handlePageChange = async (newPage: number) => {
+    if (newPage < 1 || newPage > totalPages || newPage === currentPage) return;
+
+    // If server pagination is needed (when !hasSearched and server has more pages than loaded)
+    if (!hasSearched && serverTotalPages > 1 && totalFilteredCount <= PAGE_SIZE) {
+      setIsPageLoading(true);
+      try {
+        const result = await fetchEventWithDetails(eventIdentifier!, newPage, PAGE_SIZE);
+        if (result && result.photos) {
+          setPhotos(result.photos);
+          setCurrentPage(newPage);
+        }
+      } catch (err) {
+        console.error("Error loading page:", err);
+      } finally {
+        setIsPageLoading(false);
+      }
+    } else {
+      setCurrentPage(newPage);
     }
+
+    // Smooth scroll to top of gallery container
+    if (galleryTopRef.current) {
+      const targetY = galleryTopRef.current.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+  };
+
+  // Helper to trigger bulk download of any list of photos as a single ZIP
+  const startBulkZipDownload = async (
+    itemsToDownload: PhotoSearchItem[],
+    zipName: string
+  ) => {
+    if (itemsToDownload.length === 0 || !eventData) return;
+
+    const activeEventId = eventData.id || eventIdentifier!;
+    const downloadPayload = itemsToDownload.map((item) => {
+      const url =
+        item.photo.url || getPhotoViewUrl(activeEventId, item.photo.id, sessionId);
+      const filename =
+        item.photo.original_filename || `photo-${item.photo.id}.jpg`;
+      return { url, filename };
+    });
+
+    setIsBulkDownloadModalOpen(true);
+    setIsBulkComplete(false);
+    setBulkError(null);
+    setBulkProgress({
+      current: 0,
+      total: downloadPayload.length,
+      percent: 0,
+      currentFilename: "Initializing download package...",
+    });
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    try {
+      await downloadPhotosAsZip(
+        downloadPayload,
+        zipName,
+        (prog) => setBulkProgress(prog),
+        controller.signal
+      );
+      setIsBulkComplete(true);
+    } catch (err: unknown) {
+      if (controller.signal.aborted) {
+        setIsBulkDownloadModalOpen(false);
+      } else {
+        const message =
+          err instanceof Error ? err.message : "Error creating zip download archive";
+        setBulkError(message);
+      }
+    } finally {
+      abortControllerRef.current = null;
+    }
+  };
+
+  // Bulk download all matched photos as ZIP
+  const handleDownloadAllMatches = () => {
+    const matchedPhotos = photos.filter((p) => p.match_type === "face_match");
+    const eventNameSlug = (eventData?.name || "event")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-");
+    startBulkZipDownload(matchedPhotos, `${eventNameSlug}-my-matches.zip`);
+  };
+
+  // Bulk download current filtered view as ZIP
+  const handleDownloadCurrentView = () => {
+    const eventNameSlug = (eventData?.name || "event")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-");
+    const filterSuffix =
+      activeFilter === "matched"
+        ? "matches"
+        : activeFilter === "public"
+        ? "public-gallery"
+        : "all-photos";
+    startBulkZipDownload(filteredPhotos, `${eventNameSlug}-${filterSuffix}.zip`);
+  };
+
+  // Cancel bulk download
+  const handleCancelBulkDownload = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    setIsBulkDownloadModalOpen(false);
   };
 
   // If no ID or null, render the empty state
@@ -251,11 +368,14 @@ function GetYourPhotosContent() {
         publicCount={publicCount}
         hasSearched={hasSearched}
         onOpenSelfieModal={() => setIsSelfieModalOpen(true)}
-        onDownloadAllMatches={handleDownloadAllMatches}
+        onDownloadAllMatches={matchedCount > 0 ? handleDownloadAllMatches : undefined}
       />
 
       {/* 02: Main Gallery Body */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16">
+      <main
+        ref={galleryTopRef}
+        className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16"
+      >
         {/* Banner if search was just performed */}
         {hasSearched && searchSummary && (
           <div className="mb-10 p-5 bg-beige/60 border border-bronze/40 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in slide-in-from-top-3 duration-500">
@@ -314,13 +434,13 @@ function GetYourPhotosContent() {
           </div>
         )}
 
-        {/* 03: Controls Strip: Filter Tabs + Search Input */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-5 border-b border-bordergray/70">
+        {/* 03: Controls Strip: Filter Tabs + Search Input + Bulk Download Action */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8 pb-5 border-b border-bordergray/70">
           {/* Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setActiveFilter("all")}
+              onClick={() => handleFilterChange("all")}
               className={`px-4 py-2 text-xs uppercase tracking-[0.16em] font-medium transition-colors rounded-sm ${
                 activeFilter === "all"
                   ? "bg-charcoal text-ivory"
@@ -333,7 +453,7 @@ function GetYourPhotosContent() {
             {hasSearched && (
               <button
                 type="button"
-                onClick={() => setActiveFilter("matched")}
+                onClick={() => handleFilterChange("matched")}
                 className={`inline-flex items-center space-x-1.5 px-4 py-2 text-xs uppercase tracking-[0.16em] font-medium transition-colors rounded-sm ${
                   activeFilter === "matched"
                     ? "bg-bronze text-ivory shadow-sm"
@@ -347,7 +467,7 @@ function GetYourPhotosContent() {
 
             <button
               type="button"
-              onClick={() => setActiveFilter("public")}
+              onClick={() => handleFilterChange("public")}
               className={`px-4 py-2 text-xs uppercase tracking-[0.16em] font-medium transition-colors rounded-sm ${
                 activeFilter === "public"
                   ? "bg-charcoal text-ivory"
@@ -358,16 +478,31 @@ function GetYourPhotosContent() {
             </button>
           </div>
 
-          {/* Search by Filename */}
-          <div className="relative max-w-xs w-full">
-            <input
-              type="text"
-              placeholder="Search filename..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-ivory border border-bordergray text-charcoal placeholder:text-warmgray/50 text-xs focus:outline-none focus:border-bronze font-mono rounded-sm transition-colors"
-            />
-            <Search className="w-3.5 h-3.5 text-warmgray absolute left-3 top-1/2 -translate-y-1/2" />
+          {/* Right Controls: Search & Bulk Download */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            {/* Search by Filename */}
+            <div className="relative min-w-[200px]">
+              <input
+                type="text"
+                placeholder="Search filename..."
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 bg-ivory border border-bordergray text-charcoal placeholder:text-warmgray/50 text-xs focus:outline-none focus:border-bronze font-mono rounded-sm transition-colors"
+              />
+              <Search className="w-3.5 h-3.5 text-warmgray absolute left-3 top-1/2 -translate-y-1/2" />
+            </div>
+
+            {/* Bulk Download Button for Current Filter */}
+            {filteredPhotos.length > 0 && (
+              <button
+                type="button"
+                onClick={handleDownloadCurrentView}
+                className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-beige border border-bordergray hover:border-bronze text-charcoal text-xs uppercase tracking-wider font-medium transition-colors rounded-sm shadow-2xs whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 text-bronze" />
+                <span>Download {filteredPhotos.length} Photos (ZIP)</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -434,42 +569,32 @@ function GetYourPhotosContent() {
             )}
           </div>
         ) : (
-          /* Active Photos Grid */
+          /* Active Photos Grid (Max 50 images per page) */
           <>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-              {filteredPhotos.map((item, index) => (
-                <PhotoCard
-                  key={item.photo.id || index}
-                  item={item}
-                  sessionId={sessionId}
-                  onSelect={() => setLightboxIndex(index)}
-                />
-              ))}
+              {displayedPhotos.map((item, indexOnPage) => {
+                // Calculate absolute index in filteredPhotos for lightbox navigation
+                const absoluteIndex = (currentPage - 1) * PAGE_SIZE + indexOnPage;
+                return (
+                  <PhotoCard
+                    key={item.photo.id || absoluteIndex}
+                    item={item}
+                    sessionId={sessionId}
+                    onSelect={() => setLightboxItemIndex(absoluteIndex)}
+                  />
+                );
+              })}
             </div>
 
-            {/* Pagination Load More Button */}
-            {hasNextPage && (
-              <div className="pt-12 text-center">
-                <button
-                  type="button"
-                  onClick={handleLoadMore}
-                  disabled={loadingMore}
-                  className="inline-flex items-center space-x-2 px-6 py-3 border border-bordergray bg-ivory text-charcoal text-xs uppercase tracking-[0.2em] font-medium hover:bg-beige transition-colors disabled:opacity-50"
-                >
-                  {loadingMore ? (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-bronze" />
-                      <span>Loading More Photos...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Load More Photographs</span>
-                      <ChevronDown className="w-3.5 h-3.5 text-bronze" />
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
+            {/* Pagination Controls (Max 50 per page) */}
+            <PaginationControls
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalFilteredCount}
+              pageSize={PAGE_SIZE}
+              onPageChange={handlePageChange}
+              isLoading={isPageLoading}
+            />
           </>
         )}
       </main>
@@ -483,17 +608,27 @@ function GetYourPhotosContent() {
       />
 
       {/* 06: Full-Screen Photo Lightbox */}
-      {lightboxIndex !== null && (
+      {lightboxItemIndex !== null && (
         <PhotoLightbox
           items={filteredPhotos}
-          currentIndex={lightboxIndex}
+          currentIndex={lightboxItemIndex}
           sessionId={sessionId}
-          onClose={() => setLightboxIndex(null)}
-          onNavigate={(index) => setLightboxIndex(index)}
+          onClose={() => setLightboxItemIndex(null)}
+          onNavigate={(index) => setLightboxItemIndex(index)}
         />
       )}
 
-      {/* 07: Cinigama Standard Footer */}
+      {/* 07: Bulk Download Progress Modal */}
+      <BulkDownloadProgressModal
+        isOpen={isBulkDownloadModalOpen}
+        progress={bulkProgress}
+        isComplete={isBulkComplete}
+        error={bulkError}
+        onCancel={handleCancelBulkDownload}
+        onClose={() => setIsBulkDownloadModalOpen(false)}
+      />
+
+      {/* 08: Cinigama Standard Footer */}
       <Footer />
     </div>
   );

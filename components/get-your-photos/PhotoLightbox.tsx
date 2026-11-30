@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { PhotoSearchItem } from "@/types/photo-portal";
 import { getPhotoViewUrl } from "@/lib/api/events";
+import { downloadSinglePhoto } from "@/lib/utils/download";
 
 interface PhotoLightboxProps {
   items: PhotoSearchItem[];
@@ -69,20 +70,14 @@ export default function PhotoLightbox({
   const handleDownload = async () => {
     try {
       setDownloading(true);
-      const res = await fetch(viewUrl);
-      const blob = await res.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = objectUrl;
-      a.download = photo.original_filename || `photo-${photo.id}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(objectUrl);
-      setDownloaded(true);
-      setTimeout(() => setDownloaded(false), 2500);
-    } catch {
-      window.open(viewUrl, "_blank");
+      const filename = photo.original_filename || `photo-${photo.id}.jpg`;
+      const success = await downloadSinglePhoto(viewUrl, filename);
+      if (success) {
+        setDownloaded(true);
+        setTimeout(() => setDownloaded(false), 2500);
+      }
+    } catch (err) {
+      console.error("Error downloading photo in lightbox:", err);
     } finally {
       setDownloading(false);
     }

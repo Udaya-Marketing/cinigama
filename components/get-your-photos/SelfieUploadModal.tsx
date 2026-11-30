@@ -324,11 +324,10 @@ export default function SelfieUploadModal({
                 <button
                   type="button"
                   onClick={() => handleTabChange("upload")}
-                  className={`flex-1 py-3 text-xs uppercase tracking-[0.18em] font-medium border-b-2 transition-colors flex items-center justify-center gap-2 ${
-                    activeTab === "upload"
+                  className={`flex-1 py-3 text-xs uppercase tracking-[0.18em] font-medium border-b-2 transition-colors flex items-center justify-center gap-2 ${activeTab === "upload"
                       ? "border-bronze text-charcoal"
                       : "border-transparent text-warmgray hover:text-charcoal"
-                  }`}
+                    }`}
                 >
                   <Upload className="w-4 h-4" />
                   <span>Upload Photo(s)</span>
@@ -336,11 +335,10 @@ export default function SelfieUploadModal({
                 <button
                   type="button"
                   onClick={() => handleTabChange("camera")}
-                  className={`flex-1 py-3 text-xs uppercase tracking-[0.18em] font-medium border-b-2 transition-colors flex items-center justify-center gap-2 ${
-                    activeTab === "camera"
+                  className={`flex-1 py-3 text-xs uppercase tracking-[0.18em] font-medium border-b-2 transition-colors flex items-center justify-center gap-2 ${activeTab === "camera"
                       ? "border-bronze text-charcoal"
                       : "border-transparent text-warmgray hover:text-charcoal"
-                  }`}
+                    }`}
                 >
                   <Camera className="w-4 h-4" />
                   <span>Take Live Selfie</span>

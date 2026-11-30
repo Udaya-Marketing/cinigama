@@ -129,7 +129,9 @@ export async function fetchEventWithDetails(
   }
 
   // Fallback to legacy GET /api/v1/events/{id} if /details is unavailable
+  
   try {
+
     const res = await fetch(`${API_BASE_URL}/api/v1/events/${encodeURIComponent(cleanId)}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
@@ -192,6 +194,7 @@ export async function recordSearchConsent(eventId: string): Promise<ConsentRespo
  * - selfie=@attendee_selfie.jpg (one or more selfies)
  * - session_id=...
  */
+
 export async function searchFacesWithSelfie(
   eventId: string,
   sessionId: string,
@@ -225,11 +228,12 @@ export async function searchFacesWithSelfie(
   return json;
 }
 
-/**
+/** 
  * 4. Secure Image Delivery URLs
  * Full resolution view:
  * GET /api/v1/events/{eventId}/photos/{photoId}/view?session_id={sessionId}
  */
+
 export function getPhotoViewUrl(
   eventId?: string | null,
   photoId?: string | null,

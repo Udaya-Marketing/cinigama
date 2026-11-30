@@ -165,10 +165,10 @@ export default function EventHeader({
               <button
                 type="button"
                 onClick={onDownloadAllMatches}
-                className="inline-flex items-center justify-center space-x-2 px-5 py-3 border border-bordergray bg-ivory text-charcoal text-xs uppercase tracking-[0.18em] font-medium hover:bg-beige transition-colors"
+                className="inline-flex items-center justify-center space-x-2 px-5 py-3 border border-bordergray bg-ivory text-charcoal text-xs uppercase tracking-[0.18em] font-medium hover:bg-beige transition-colors shadow-sm"
               >
                 <Download className="w-3.5 h-3.5 text-bronze" />
-                <span>Save All My Matches ({matchedCount})</span>
+                <span>Save All My Matches ({matchedCount}) as ZIP</span>
               </button>
             )}
           </div>
