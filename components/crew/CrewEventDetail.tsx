@@ -489,10 +489,13 @@ export default function CrewEventDetail({
                     5. <strong>Confidentiality &amp; Social Media Embargo:</strong> You shall not publish, share, watermark, or post any behind-the-scenes clips, client photos, or event details on personal social media without prior written approval from Cinigama Studio.
                   </p>
                   <p>
-                    6. <strong>Client Conduct &amp; Non-Solicitation:</strong> Maintain utmost courtesy with the couple, families, and guests. Directly soliciting clients, distributing personal business cards, or sharing personal contact numbers for future bookings during or after the event is strictly prohibited.
+                    6. <strong>Contact Privacy &amp; Team Representation:</strong> Nobody should share their personal phone number or any other studio&apos;s number. Everyone must maintain themselves strictly as a member of Cinigama Studio&apos;s team. In case anyone asks for a contact number, you must only share the official Cinigama Studio number or the assigned Team Coordinator&apos;s number. Directly soliciting clients or distributing personal business cards is strictly prohibited.
                   </p>
                   <p>
-                    7. <strong>Coordinator Instructions:</strong> Follow the on-site schedule, shot list, and directions from the assigned Team Coordinator. Any delays or emergencies must be communicated immediately.
+                    7. <strong>Cancellation &amp; 10-Day Prior Notice:</strong> If you wish to cancel or withdraw from the event, you must inform Cinigama Studio at least 10 days prior to the event date. If you fail to inform 10 days in advance, you must take full responsibility for any issues or legal issues that occur because of your absence. You can only leave after getting proper permission from a Cinigama Studio Admin with written approval, email, or SMS.
+                  </p>
+                  <p>
+                    8. <strong>Coordinator Instructions:</strong> Follow the on-site schedule, shot list, and directions from the assigned Team Coordinator. Any delays or emergencies must be communicated immediately.
                   </p>
                 </div>
               </div>

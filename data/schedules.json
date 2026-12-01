@@ -2,11 +2,11 @@
   {
     "eventId": "52631",
     "scheduleCode": "CG2631",
-    "couplesName": "Pravin & Kaviya",
+    "couplesName": "Pravin & Priyadharshini",
     "date": "DEC 06 2026",
     "eventType": "Engagement",
-    "eventTime": "9 AM to 1 PM",
-    "assembleTime": "8.30 am",
+    "eventTime": "09:30 AM to 1:00 PM",
+    "assembleTime": "09:00 AM",
     "locations": [
       {
         "label": "Venue",

@@ -42,11 +42,11 @@ export default function ScheduleFormModal({
     initialSchedule?.assignedTeam?.length
       ? initialSchedule.assignedTeam
       : [
-          { roleLabel: "Traditional Photographer", crewId: "", name: "", phone: "" },
-          { roleLabel: "Traditional Videographer", crewId: "", name: "", phone: "" },
-          { roleLabel: "Candid Photographer", crewId: "", name: "", phone: "" },
-          { roleLabel: "Team Coordinator", crewId: "", name: "", phone: "", note: "Call if any doubts" },
-        ]
+        { roleLabel: "Traditional Photographer", crewId: "", name: "", phone: "" },
+        { roleLabel: "Traditional Videographer", crewId: "", name: "", phone: "" },
+        { roleLabel: "Candid Photographer", crewId: "", name: "", phone: "" },
+        { roleLabel: "Team Coordinator", crewId: "", name: "", phone: "", note: "Call if any doubts" },
+      ]
   );
 
   if (!isOpen) return null;
@@ -184,9 +184,8 @@ export default function ScheduleFormModal({
                   placeholder="e.g. 52631"
                   value={eventId}
                   onChange={(e) => setEventId(e.target.value)}
-                  className={`w-full px-3 py-2 bg-white border border-[#D8B4B8] text-sm font-mono focus:outline-none focus:border-[#5A1A22] rounded-sm ${
-                    isEditing ? "bg-gray-100 text-warmgray cursor-not-allowed" : ""
-                  }`}
+                  className={`w-full px-3 py-2 bg-white border border-[#D8B4B8] text-sm font-mono focus:outline-none focus:border-[#5A1A22] rounded-sm ${isEditing ? "bg-gray-100 text-warmgray cursor-not-allowed" : ""
+                    }`}
                 />
               </div>
 

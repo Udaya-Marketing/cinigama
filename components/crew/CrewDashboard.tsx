@@ -208,12 +208,19 @@ export default function CrewDashboard({
                       </div>
                     </div>
 
-                    {primaryLocation && (
-                      <div className="flex items-center gap-2 text-xs text-warmgray">
-                        <MapPin className="w-3.5 h-3.5 text-[#5A1A22] flex-shrink-0" />
-                        <span className="truncate">{primaryLocation.venue}</span>
+                    {/* {isConfirmed || isAdmin ? (
+                      primaryLocation && (
+                        <div className="flex items-center gap-2 text-xs text-warmgray">
+                          <MapPin className="w-3.5 h-3.5 text-[#5A1A22] flex-shrink-0" />
+                          <span className="truncate">{primaryLocation.venue}</span>
+                        </div>
+                      )
+                    ) : (
+                      <div className="flex items-center gap-2 text-xs text-warmgray italic">
+                        <MapPin className="w-3.5 h-3.5 text-[#5A1A22]/60 flex-shrink-0" />
+                        <span>Venue hidden until schedule is confirmed</span>
                       </div>
-                    )}
+                    )} */}
 
                     <div className="pt-3 border-t border-[#EBD5D8] flex items-center justify-between text-xs">
                       <span className="inline-flex items-center gap-1.5 text-warmgray">

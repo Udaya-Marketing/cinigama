@@ -29,13 +29,30 @@ export default async function CrewPage() {
     session.isAdmin ? getAllCrew() : Promise.resolve([]),
   ]);
 
+  const memberIds = new Set(session.matchingMembers.map((m) => m.id));
+  const sanitizedSchedules = session.isAdmin
+    ? schedules
+    : schedules.map((schedule) => {
+        const isConfirmed = schedule.confirmations?.some((c) => memberIds.has(c.crewId));
+        return {
+          ...schedule,
+          locations: isConfirmed ? schedule.locations : [],
+          assignedTeam: schedule.assignedTeam.map((member) => {
+            const isCoordinator = member.roleLabel.toLowerCase().includes("coordinator");
+            if (isCoordinator) return member;
+            const { phone: _phone, ...rest } = member;
+            return rest;
+          }),
+        };
+      });
+
   return (
     <>
       <CrewDashboard
         currentCrew={session.primaryCrew}
         matchingMembers={session.matchingMembers}
         isAdmin={session.isAdmin}
-        schedules={schedules}
+        schedules={sanitizedSchedules}
         allCrew={allCrew}
       />
       <Footer />
