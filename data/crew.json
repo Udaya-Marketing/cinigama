@@ -1,0 +1,171 @@
+[
+  {
+    "id": "CG-AD-001",
+    "name": "Gokul Rajasekaran",
+    "phone": "7904518754",
+    "displayPhone": "+91 79045 18754",
+    "role": "admin",
+    "category": "Admin"
+  },
+  {
+    "id": "CG-AD-002",
+    "name": "Kavin Erode",
+    "phone": "9790274019",
+    "displayPhone": "+91 97902 74019",
+    "role": "admin",
+    "category": "Admin"
+  },
+  {
+    "id": "CG-CP-001",
+    "name": "Vinith Kerala",
+    "phone": "7025174174",
+    "displayPhone": "+91 70251 74174",
+    "role": "crew",
+    "category": "Candid Photographer"
+  },
+  {
+    "id": "CG-CP-002",
+    "name": "Udhaya Kerala",
+    "phone": "8111854400",
+    "displayPhone": "+91 8111-854400",
+    "role": "crew",
+    "category": "Candid Photographer"
+  },
+  {
+    "id": "CG-CP-003",
+    "name": "Sarath Kerala",
+    "phone": "9847002416",
+    "displayPhone": "+91 98470 02416",
+    "role": "crew",
+    "category": "Candid Photographer"
+  },
+  {
+    "id": "CG-CP-004",
+    "name": "Bazid Kerala",
+    "phone": "8943529428",
+    "displayPhone": "+91 89435 29428",
+    "role": "crew",
+    "category": "Candid Photographer"
+  },
+  {
+    "id": "CG-CV-001",
+    "name": "Rihan Kerala",
+    "phone": "9037145391",
+    "displayPhone": "+91 90371 45391",
+    "role": "crew",
+    "category": "Candid Videographer"
+  },
+  {
+    "id": "CG-CV-002",
+    "name": "Saif Kerala",
+    "phone": "8086401040",
+    "displayPhone": "+91 80864 01040",
+    "role": "crew",
+    "category": "Candid Videographer"
+  },
+  {
+    "id": "CG-CV-003",
+    "name": "Yoonas Kerala",
+    "phone": "9995743408",
+    "displayPhone": "+91 99957 43408",
+    "role": "crew",
+    "category": "Candid Videographer"
+  },
+  {
+    "id": "CG-CV-004",
+    "name": "Rakesh Kerala",
+    "phone": "9526550449",
+    "displayPhone": "+91 95265 50449",
+    "role": "crew",
+    "category": "Candid Videographer"
+  },
+  {
+    "id": "CG-CV-005",
+    "name": "Heeizs Kerala",
+    "phone": "9847002416",
+    "displayPhone": "+91 98470 02416",
+    "role": "crew",
+    "category": "Candid Videographer"
+  },
+  {
+    "id": "CG-TP-001",
+    "name": "Thanoj Vaniyambadi",
+    "phone": "8508838278",
+    "displayPhone": "+91 85088 38278",
+    "role": "crew",
+    "category": "Traditional Photographer"
+  },
+  {
+    "id": "CG-TP-002",
+    "name": "Pravin Vaniyambadi",
+    "phone": "9943338718",
+    "displayPhone": "+91 99433 38718",
+    "role": "crew",
+    "category": "Traditional Photographer"
+  },
+  {
+    "id": "CG-TP-003",
+    "name": "Ragul Salem",
+    "phone": "8778987369",
+    "displayPhone": "+91 877-8987369",
+    "role": "crew",
+    "category": "Traditional Photographer"
+  },
+  {
+    "id": "CG-TP-004",
+    "name": "Hari Salem",
+    "phone": "9566524301",
+    "displayPhone": "+91 95665 24301",
+    "role": "crew",
+    "category": "Traditional Photographer"
+  },
+  {
+    "id": "CG-TP-005",
+    "name": "Simak Erode",
+    "phone": "8056949291",
+    "displayPhone": "+91 80569 49291",
+    "role": "crew",
+    "category": "Traditional Photographer"
+  },
+  {
+    "id": "CG-TV-001",
+    "name": "Anand Salem",
+    "phone": "9865637274",
+    "displayPhone": "+91 98656 37274",
+    "role": "crew",
+    "category": "Traditional Videographer"
+  },
+  {
+    "id": "CG-TV-002",
+    "name": "Surendhar Valapadi",
+    "phone": "6380587329",
+    "displayPhone": "+91 6380-587329",
+    "role": "crew",
+    "category": "Traditional Videographer"
+  },
+  {
+    "id": "CG-TV-003",
+    "name": "Baskar Namakkal",
+    "phone": "8973497442",
+    "displayPhone": "+91 89734 97442",
+    "role": "crew",
+    "category": "Traditional Videographer"
+  },
+  {
+    "id": "CG-EX-001",
+    "name": "Led Shadham",
+    "phone": "9597976097",
+    "displayPhone": "+91 95979 76097",
+    "role": "crew",
+    "category": "Extra"
+  },
+  {
+    "id": "CG-EX-002",
+    "name": "Hari Salem",
+    "phone": "9566524301",
+    "displayPhone": "+91 95665 24301",
+    "role": "crew",
+    "category": "Extra"
+  }
+]
+

@@ -33,7 +33,6 @@ export const MEGA_MENU_DATA: MegaMenuColumn[] = [
     title: "CLIENT PORTAL & SERVICES",
     links: [
       { label: "Get Your Event Photos", href: "/get-your-photos", badge: "AI Face Match", subtitle: "Find your photos using selfie match" },
-      { label: "Crew Management Portal", href: "/crew", badge: "Crew", subtitle: "Assigned events, call sheets & confirmations" },
       { label: "Client Portal & Delivery", href: "/#client-portal", badge: "App", subtitle: "Track live project progress & status" },
       // { label: "Packages & Pricing Guide", href: "/services", subtitle: "Transparent pricing & deliverables" },
       { label: "Custom Albums & Products", href: "/services", subtitle: "Handcrafted Italian leather albums" },

@@ -1,0 +1,61 @@
+[
+  {
+    "eventId": "52631",
+    "scheduleCode": "CG2631",
+    "couplesName": "Pravin & Kaviya",
+    "date": "DEC 06 2026",
+    "eventType": "Engagement",
+    "eventTime": "9 AM to 1 PM",
+    "assembleTime": "8.30 am",
+    "locations": [
+      {
+        "label": "Venue",
+        "venue": "Kurinji Mahal Namakkal",
+        "mapUrl": "https://www.google.com/maps/place/Kurinji+Mahal/@11.2183627,78.1648012,983m/data=!3m2!1e3!4b1!4m6!3m5!1s0x3babcf7a39be8117:0x37d6856780d07c03!8m2!3d11.2183627!4d78.1648012!16s%2Fg%2F11mc68mctp?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D"
+      }
+    ],
+    "assignedTeam": [
+      {
+        "roleLabel": "Traditional Photographer",
+        "crewId": "CG-TP-003",
+        "name": "Ragul Salem",
+        "phone": "+91 877-8987369"
+      },
+      {
+        "roleLabel": "Traditional Videographer",
+        "crewId": "CG-TV-003",
+        "name": "Baskar Namakkal",
+        "phone": "+91 89734 97442"
+      },
+      {
+        "roleLabel": "Candid Photographer",
+        "crewId": "CG-CP-003",
+        "name": "Sarath Kerala",
+        "phone": "+91 98470 02416"
+      },
+      {
+        "roleLabel": "Team Coordinator",
+        "crewId": "CG-AD-002",
+        "name": "Kavin Erode",
+        "phone": "+91 97902 74019",
+        "note": "Call if any doubts"
+      }
+    ],
+    "confirmations": [
+      {
+        "crewId": "CG-AD-002",
+        "crewName": "Kavin Erode",
+        "mode": "individual",
+        "confirmedAt": "2026-12-01T15:44:35.746Z"
+      },
+      {
+        "crewId": "CG-AD-001",
+        "crewName": "Gokul Rajasekaran",
+        "mode": "individual",
+        "confirmedAt": "2026-12-01T15:52:17.614Z"
+      }
+    ],
+    "createdAt": "2026-12-01T15:30:00.000Z",
+    "updatedAt": "2026-12-01T15:52:17.615Z"
+  }
+]
